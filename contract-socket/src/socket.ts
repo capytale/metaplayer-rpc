@@ -58,6 +58,9 @@ export function createSocket<CC extends Collection, S extends Side>(link: Link):
         } {
             const _remotes = names.map(_name => (_holder.get(_name)).getLazyRemote());
             return _remotes as any;
+        },
+        close(): void {
+            link.close?.();
         }
     };
 }

@@ -55,4 +55,10 @@ export type Link = {
      * Événement déclenché lorsque la partie distante fournit l'implémentation d'un contrat.
      */
     onProvide?: (name: string, version: number, i: any) => void;
+
+    /**
+     * Ferme le lien : retire les écouteurs et libère les ressources.
+     * Optionnel : tous les liens n'ont pas besoin d'être fermés.
+     */
+    close?(): void;
 }

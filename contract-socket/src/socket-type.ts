@@ -157,4 +157,11 @@ export type Socket<CC extends Collection, S extends Side> = {
     get<const Names extends NamesOf<CC>[]>(names: Names): {
         [Index in keyof Names]: LazyRemote<CC, Names[Index], OppositeSide<S>>
     };
+
+    /**
+     * Ferme le socket en fermant le lien sous-jacent.
+     * Les écouteurs sont retirés et l'interface distante est libérée.
+     * Idempotent.
+     */
+    close(): void;
 };

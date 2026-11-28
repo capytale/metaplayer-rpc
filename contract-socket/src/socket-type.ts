@@ -18,9 +18,9 @@ export type Implementations<
     };
 
 /**
- * Socket permet de brancher des contrats et de les utiliser.
+ * Partie commune aux sockets des deux côtés.
  */
-export type Socket<CC extends Collection, S extends Side> = {
+type BaseSocket<CC extends Collection, S extends Side> = {
     /**
      * Permet de fournir l'implémentation locale d'un contrat afin de
      * l'exposer à la partie distante.
@@ -157,11 +157,18 @@ export type Socket<CC extends Collection, S extends Side> = {
     get<const Names extends NamesOf<CC>[]>(names: Names): {
         [Index in keyof Names]: LazyRemote<CC, Names[Index], OppositeSide<S>>
     };
-
-    /**
-     * Ferme le socket en fermant le lien sous-jacent.
-     * Les écouteurs sont retirés et l'interface distante est libérée.
-     * Idempotent.
-     */
-    close(): void;
 };
+
+/**
+ * Socket permet de brancher des contrats et de les utiliser.
+ * Côté *MetaPlayer*, il peut aussi être fermé.
+ */
+export type Socket<CC extends Collection, S extends Side> = BaseSocket<CC, S> &
+    (S extends 'metaplayer' ? {
+        /**
+         * Ferme le socket en fermant le lien sous-jacent.
+         * Les écouteurs sont retirés et l'interface distante est libérée.
+         * Idempotent.
+         */
+        close(): void;
+    } : {});

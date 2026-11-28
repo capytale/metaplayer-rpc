@@ -1,6 +1,7 @@
 {
   "name": "@capytale/legacy-contracts",
   "version": "1.0.0",
+  "private": true,
   "description": "Les divers contrats utilisés avant la standardisation",
   "author": "Capytale.fr",
   "type": "module",

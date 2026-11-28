@@ -1,6 +1,7 @@
 {
   "name": "@capytale/contract-link",
   "version": "1.1.0",
+  "private": true,
   "description": "Ce module implémente le \"link\" (transport) basé sur comlink.",
   "type": "module",
   "main": "./lib/app-link.js",

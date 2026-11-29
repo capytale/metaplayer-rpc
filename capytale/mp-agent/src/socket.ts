@@ -51,3 +51,13 @@ export type Implementation<
     Id extends IdsOf<CC>,
     CC extends Collection = CapytaleContracts
 > = Provider<CC, Id, 'metaplayer'>;
+
+/**
+ * Réexport de `transfer` de comlink : marque des objets *Transferable*
+ * (ArrayBuffer, MessagePort, ImageBitmap…) pour qu'ils soient transférés
+ * plutôt que copiés lors d'un appel distant.
+ *
+ * @example
+ * await remote.send(transfer(buffer, [buffer]));
+ */
+export { transfer } from 'comlink';

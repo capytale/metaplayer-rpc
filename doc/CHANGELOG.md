@@ -5,6 +5,15 @@ Les packages publiés sont indiqués avec leur version. Les packages privés
 (`contract-link`, `contract-socket`, etc.) sont embarqués dans les agents et
 cités pour mémoire.
 
+## 2026-11-29 — `@capytale/app-agent` 1.0.14
+
+### Ajouté
+
+- **Réexport de `transfer` (comlink).** `import { transfer } from '@capytale/app-agent'`
+  permet de transférer des objets *Transferable* (`ArrayBuffer`, `MessagePort`,
+  `ImageBitmap`…) plutôt que de les copier :
+  `remote.send(transfer(buffer, [buffer]))`. Disponible aussi dans la build CDN.
+
 ## 2026-11-29 — `@capytale/mp-agent` 1.0.14
 
 ### Changé
@@ -18,6 +27,13 @@ cités pour mémoire.
 - Appeler `socket.close()` n'est donc plus nécessaire. L'utilisation de
   `getSocket` redevient identique à celle de la 1.0.12. `close()` reste
   disponible pour une fermeture immédiate.
+
+### Ajouté
+
+- **Réexport de `transfer` (comlink).** `import { transfer } from '@capytale/mp-agent'`
+  permet de transférer des objets *Transferable* (`ArrayBuffer`, `MessagePort`,
+  `ImageBitmap`…) plutôt que de les copier :
+  `remote.send(transfer(buffer, [buffer]))`. Disponible aussi dans la build CDN.
 
 ### Limites connues
 

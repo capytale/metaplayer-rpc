@@ -13,7 +13,7 @@
     "clean": "rm -rf lib/"
   },
   "devDependencies": {
-    "@capytale/app-agent": "^1.0.12",
+    "@capytale/app-agent": "^1.0.14",
     "@capytale/mp-agent": "^1.0.14",
     "esbuild": "^0.25.10",
     "typescript": "^5.9.3",

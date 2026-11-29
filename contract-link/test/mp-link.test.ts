@@ -14,7 +14,7 @@ const ORIGIN = 'https://app.example';
 
 function fakeIframe(withWindow = true) {
     const win = { postMessage: vi.fn() };
-    const iframe: any = { contentWindow: withWindow ? win : null };
+    const iframe: any = { contentWindow: withWindow ? win : null, isConnected: true };
     return { iframe: iframe as HTMLIFrameElement, win };
 }
 
@@ -104,5 +104,60 @@ describe('createMetaplayerLink', () => {
         expect(on).toHaveBeenCalledOnce();
         expect(win.postMessage).toHaveBeenCalled();
         link.close!();
+    });
+
+    test("se ferme au premier message reçu après le retrait de l'iframe", async () => {
+        const remove = vi.spyOn(globalThis, 'removeEventListener');
+        const a = fakeIframe();
+        const b = fakeIframe();
+        const onClose = vi.fn();
+        const linkA = createMetaplayerLink('A', a.iframe, ORIGIN, onClose);
+        const on = vi.fn();
+        linkA.onDeclare = on;
+
+        (a.iframe as any).isConnected = false;
+        (a.iframe as any).contentWindow = null;
+        expect(onClose).not.toHaveBeenCalled();
+
+        send(b.win, callDeclare('1', []));
+        await flush();
+        expect(onClose).toHaveBeenCalledOnce();
+        expect(remove).toHaveBeenCalledTimes(2);
+        expect(() => linkA.done()).toThrow(/closed/);
+
+        linkA.close!();
+        expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    test("ne se ferme pas avant la première insertion de l'iframe", async () => {
+        const a = fakeIframe(false);
+        (a.iframe as any).isConnected = false;
+        const onClose = vi.fn();
+        const link = createMetaplayerLink('A', a.iframe, ORIGIN, onClose);
+        const on = vi.fn();
+        link.onDeclare = on;
+
+        send(fakeIframe().win, callDeclare('1', []));
+        await flush();
+        expect(onClose).not.toHaveBeenCalled();
+
+        (a.iframe as any).isConnected = true;
+        (a.iframe as any).contentWindow = a.win;
+        send(a.win, callDeclare('2', []));
+        await flush();
+        expect(on).toHaveBeenCalledOnce();
+
+        (a.iframe as any).isConnected = false;
+        send(fakeIframe().win, callDeclare('3', []));
+        await flush();
+        expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    test('close() appelle onClose une seule fois', () => {
+        const onClose = vi.fn();
+        const link = createMetaplayerLink('A', fakeIframe().iframe, ORIGIN, onClose);
+        link.close!();
+        link.close!();
+        expect(onClose).toHaveBeenCalledOnce();
     });
 });

@@ -9,9 +9,18 @@ type ClosableEndpoint = Endpoint & { close(): void };
  * la fenêtre courante de l'iframe (et l'origine attendue).
  * `contentWindow` est lu à chaque message, ce qui couvre le cas où il est
  * encore `null` à la création et les rechargements de l'iframe.
+ *
+ * Détection du retrait : chaque wrapper voit passer tous les messages reçus par
+ * la fenêtre parente. Si l'iframe a été connectée au DOM puis ne l'est plus,
+ * `onDisconnect` est appelé. Le nettoyage d'un lien abandonné se fait donc au
+ * premier message reçu ensuite, de n'importe quelle source (typiquement le
+ * handshake de l'iframe qui la remplace).
+ * Non supporté : déplacer l'iframe dans le DOM (elle est rechargée par le
+ * navigateur) ou la recharger sans la retirer.
  */
-function iframeEndpoint(appIframe: HTMLIFrameElement, appOrigin?: string): ClosableEndpoint {
+function iframeEndpoint(appIframe: HTMLIFrameElement, appOrigin: string | undefined, onDisconnect: () => void): ClosableEndpoint {
     let closed = false;
+    let wasConnected = appIframe.isConnected === true;
     const wrappers = new Map<EventListenerOrEventListenerObject, EventListener>();
     return {
         postMessage(message: any, transfer?: Transferable[]) {
@@ -23,6 +32,9 @@ function iframeEndpoint(appIframe: HTMLIFrameElement, appOrigin?: string): Closa
         addEventListener(type: string, listener: EventListenerOrEventListenerObject) {
             if (closed || wrappers.has(listener)) return;
             const wrapper: EventListener = (ev) => {
+                if (closed) return;
+                if (appIframe.isConnected) wasConnected = true;
+                else if (wasConnected) { onDisconnect(); return; }
                 const mev = ev as MessageEvent;
                 if (mev.source == null || mev.source !== appIframe.contentWindow) return;
                 if (appOrigin != null && appOrigin !== '*' && mev.origin !== appOrigin) return;
@@ -49,7 +61,11 @@ function iframeEndpoint(appIframe: HTMLIFrameElement, appOrigin?: string): Closa
     };
 }
 
-export function createMetaplayerLink(name: string, appIframe: HTMLIFrameElement, appOrigin?: string): Link {
+/**
+ * @param onClose - appelé une fois à la fermeture du lien, qu'elle vienne de
+ * `close()` ou de la détection du retrait de l'iframe.
+ */
+export function createMetaplayerLink(name: string, appIframe: HTMLIFrameElement, appOrigin?: string, onClose?: () => void): Link {
     let _Ready = false;
     let _onDeclare: undefined | Link['onDeclare'];
     let _onDone: undefined | Link['onDone'];
@@ -63,8 +79,8 @@ export function createMetaplayerLink(name: string, appIframe: HTMLIFrameElement,
         done(): void;
         provide(name: any, version: any, i: any): void;
     }>;
-    const endpoint = iframeEndpoint(appIframe, appOrigin);
     let closed = false;
+    const endpoint = iframeEndpoint(appIframe, appOrigin, () => close());
     expose({
         ready() {
             _Ready = true;
@@ -116,17 +132,20 @@ export function createMetaplayerLink(name: string, appIframe: HTMLIFrameElement,
         set onProvide(value: (name: string, version: number, i: any) => void) {
             _onProvide = value;
         },
-        close() {
-            if (closed) return;
-            closed = true;
-            const r = remote;
-            remote = undefined;
-            try {
-                r?.[releaseProxy]();
-            } catch {
-                // L'iframe peut déjà avoir disparu : on ferme quand même.
-            }
-            endpoint.close();
-        }
+        close,
     };
+
+    function close(): void {
+        if (closed) return;
+        closed = true;
+        const r = remote;
+        remote = undefined;
+        try {
+            r?.[releaseProxy]();
+        } catch {
+            // L'iframe peut déjà avoir disparu : on ferme quand même.
+        }
+        endpoint.close();
+        onClose?.();
+    }
 }

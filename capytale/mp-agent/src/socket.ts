@@ -22,18 +22,20 @@ const socketSymbol = Symbol('socket');
  * @param appOrigin - l'origine de l'*Application*.
  * @returns le socket du *MetaPlayer*.
  *
- * Le socket est mis en cache sur l'iframe. `socket.close()` retire les écouteurs
- * et vide ce cache : un appel ultérieur à `getSocket` crée un nouveau socket.
+ * Le socket est mis en cache sur l'iframe. Il se ferme automatiquement quand
+ * l'iframe est retirée du DOM (constaté au premier message reçu ensuite par la
+ * fenêtre). `socket.close()` permet une fermeture immédiate. Dans les deux cas,
+ * le cache est vidé : un appel ultérieur à `getSocket` crée un nouveau socket.
+ *
+ * Non supporté : déplacer l'iframe dans le DOM, ou la recharger sans la retirer
+ * (le navigateur crée alors une nouvelle fenêtre que ce socket ne sait pas suivre).
  */
 function getSocket<CC extends Collection = CapytaleContracts>(appIframe: HTMLIFrameElement, appOrigin?: string): Socket<CC, 'metaplayer'>;
 function getSocket<CC extends Collection = CapytaleContracts>(appIframe: any, appOrigin?: string): Socket<CC, 'metaplayer'> {
     if (appIframe[socketSymbol] != null) return appIframe[socketSymbol];
-    const socket = createSocket<CC, 'metaplayer'>(createMetaplayerLink(name, appIframe, appOrigin));
-    const close = socket.close;
-    socket.close = () => {
-        close();
+    const socket = createSocket<CC, 'metaplayer'>(createMetaplayerLink(name, appIframe, appOrigin, () => {
         if (appIframe[socketSymbol] === socket) delete appIframe[socketSymbol];
-    };
+    }));
     appIframe[socketSymbol] = socket;
     return socket;
 }

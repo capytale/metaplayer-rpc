@@ -5,6 +5,11 @@ Les packages publiés sont indiqués avec leur version. Les packages privés
 (`contract-link`, `contract-socket`, etc.) sont embarqués dans les agents et
 cités pour mémoire.
 
+## 2026-11-30 — Publication npm
+
+- `@capytale/app-agent` 1.0.14 et `@capytale/mp-agent` 1.0.14 publiés sur npm
+  depuis le commit `8c061bf8d39a468e02a5df0f169237ed05d9de8f`.
+
 ## 2026-11-29 — `@capytale/app-agent` 1.0.14
 
 ### Ajouté

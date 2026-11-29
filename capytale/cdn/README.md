@@ -67,6 +67,14 @@ d'une version minor. Les contrats eux-mêmes sont versionnés séparément (voir
 le [README principal](../../README.md)) : ajouter une version de contrat ne
 casse pas l'API des agents.
 
+Le **protocole entre `mp-agent` et `app-agent`** doit lui aussi rester
+rétrocompatible : certaines applications embarquent `app-agent` dans leur
+propre bundle au lieu de le charger depuis le CDN, et ne suivent donc pas
+ses mises à jour. De plus, même quand une application charge `app-agent`
+depuis le CDN en production, ses développeurs utilisent probablement une
+version installée via npm sur leur serveur de développement. Une nouvelle version de `mp-agent` doit continuer à
+dialoguer avec toutes les versions d'`app-agent` déjà publiées.
+
 ### Évolutions prévues
 
 - **Sonde de focus** : l'agent côté application observera le focus dans

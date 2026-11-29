@@ -10,7 +10,8 @@
     "bundle": "tsc && vite build",
     "minify": "esbuild lib/app-agent.js lib/mp-agent.js --minify --format=esm --outdir=lib --out-extension:.js=.min.js --splitting --bundle",
     "build": "npm run bundle && npm run minify",
-    "clean": "rm -rf lib/"
+    "clean": "rm -rf lib/",
+    "serve": "node serve.ts"
   },
   "devDependencies": {
     "@capytale/app-agent": "^1.0.14",

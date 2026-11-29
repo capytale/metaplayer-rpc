@@ -125,3 +125,41 @@ npm run clean   # supprime lib/
 Les versions embarquées sont celles de `@capytale/app-agent` et
 `@capytale/mp-agent` résolues dans `devDependencies`. Pour publier une
 nouvelle version sur le CDN, mettre ces dépendances à jour puis reconstruire.
+
+## Tester avant déploiement
+
+`npm run serve` lance un faux CDN local (HTTPS, port 3000) qui sert `lib/`
+sous `/capytale/contracts/<major>.<minor>/` (version lue dans
+`@capytale/app-agent`) et proxifie tout le reste vers le vrai CDN.
+Les applications tierces chargent ainsi le nouvel agent sans changement côté
+CDN.
+
+```sh
+CAPDEV_CDN_IP=<ip réelle du CDN> \
+CAPDEV_SSL_CERT=<cert.pem> CAPDEV_SSL_KEY=<key.pem> \
+npm run serve
+```
+
+Prérequis : `cdn.ac-paris.fr` résolu sur `127.0.0.1` / `::1` (hosts), 443
+redirigé vers 3000 (script `dev-redirect`), certificat pour
+`cdn.ac-paris.fr` accepté par le navigateur (ouvrir une fois
+`https://cdn.ac-paris.fr/` dans un onglet pour ajouter l'exception).
+`CAPDEV_CDN_IP` ne doit pas être une adresse locale (le serveur
+refuse de démarrer). Options : `PORT`, `CDN_AGENT_VERSION` (ex. `1.0`).
+Une version de comlink pas encore publiée apparaîtra en `PROXY 404` dans le log.
+
+### Accès au réseau local (Firefox, Chrome)
+
+Le navigateur voit une page publique charger du contenu depuis une adresse
+locale (`cdn.ac-paris.fr` → `127.0.0.1`) : c'est le *Local Network Access*,
+soumis à une autorisation par site. Dans une iframe, **aucune demande n'est
+affichée** : le chargement est bloqué silencieusement, car l'autorisation
+n'est pas déléguée à l'iframe. Solutions :
+
+- ouvrir une fois l'application seule (hors iframe) dans un onglet et
+  accepter la demande ; l'autorisation est ensuite mémorisée pour ce site,
+  y compris dans l'iframe ;
+- ou désactiver le contrôle le temps des tests :
+  - Firefox : dans `about:config`, chercher `lna` et désactiver les
+    préférences `network.lna.*` ;
+  - Chrome : `chrome://flags/#local-network-access-check` → *Disabled*.

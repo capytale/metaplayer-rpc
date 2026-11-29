@@ -32,6 +32,9 @@ sous la même URL.
 
 Il n'est pas possible d'épingler une version patch précise.
 
+> **Cache** : le CDN doit servir ces fichiers avec un `Cache-Control` court
+> (`max-age=3600`), sans quoi un patch peut mettre des semaines à se propager.
+
 Le CDN héberge aussi **comlink**, dont dépendent les deux agents. Contrairement
 aux agents, il est publié **au niveau patch** (version exacte, jamais
 remplacée) :

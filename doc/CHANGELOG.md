@@ -5,6 +5,17 @@ Les packages publiés sont indiqués avec leur version. Les packages privés
 (`contract-link`, `contract-socket`, etc.) sont embarqués dans les agents et
 cités pour mémoire.
 
+## 2026-11-30 — `@capytale/contracts` 1.2.1
+
+### Ajouté
+
+- **Variante `binary`** pour `simple-content`, `simple-content-eval` (V1 et V2),
+  `separate-contents` et `separate-contents-eval` (V1 et V2). Les contenus sont
+  des `ArrayBuffer`. L'émetteur peut les transférer plutôt que les copier en les
+  enveloppant avec `transfer(buf, [buf])` ; sans `transfer`, le buffer est copié.
+  `separate-dual-contents` n'a pas de variante `binary` (non supportée par le
+  backend).
+
 ## 2026-11-30 — Publication npm
 
 - `@capytale/app-agent` 1.0.14 et `@capytale/mp-agent` 1.0.14 publiés sur npm

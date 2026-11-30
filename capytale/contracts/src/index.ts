@@ -5,14 +5,21 @@ import type { SimpleContentV1 } from "./simple-content";
 type SimpleContentContracts = [
     AddIdData<SimpleContentV1<string>, { name: "simple-content", variant: "text" }>,
     AddIdData<SimpleContentV1<any>, { name: "simple-content", variant: "json" }>,
+    /**
+     * Variante binaire : le contenu est un `ArrayBuffer`, qui peut être transféré
+     * (plutôt que copié) en l'enveloppant avec `transfer(buf, [buf])`.
+     */
+    AddIdData<SimpleContentV1<ArrayBuffer>, { name: "simple-content", variant: "binary" }>,
 ];
 
 import type { SeparateContentsV1 } from "./separate-contents";
 type SeparateContentsContracts = [
     AddIdData<SeparateContentsV1<any, any>, { name: "separate-contents", variant: "json" }>,
+    AddIdData<SeparateContentsV1<ArrayBuffer, ArrayBuffer>, { name: "separate-contents", variant: "binary" }>,
 ];
 
 import type { SeparateDualContentsV1 } from "./separate-dual-contents";
+// Pas de variante "binary" : non supportée par le backend.
 type SeparateDualContentsContracts = [
     AddIdData<SeparateDualContentsV1<any, any, any, any>, { name: "separate-dual-contents", variant: "json" }>,
 ];
@@ -36,14 +43,18 @@ import type { SimpleContentEvalV1, SimpleContentEvalV2 } from "./simple-content-
 type SimpleContentEvalContracts = [
     AddIdData<SimpleContentEvalV1<string>, { name: "simple-content-eval", variant: "text" }>,
     AddIdData<SimpleContentEvalV1<any>, { name: "simple-content-eval", variant: "json" }>,
+    AddIdData<SimpleContentEvalV1<ArrayBuffer>, { name: "simple-content-eval", variant: "binary" }>,
     AddIdData<SimpleContentEvalV2<string>, { name: "simple-content-eval", variant: "text" }>,
     AddIdData<SimpleContentEvalV2<any>, { name: "simple-content-eval", variant: "json" }>,
+    AddIdData<SimpleContentEvalV2<ArrayBuffer>, { name: "simple-content-eval", variant: "binary" }>,
 ];
 
 import type { SeparateContentsEvalV1, SeparateContentsEvalV2 } from "./separate-contents-eval";
 type SeparateContentsEvalContracts = [
     AddIdData<SeparateContentsEvalV1<any, any>, { name: "separate-contents-eval", variant: "json" }>,
+    AddIdData<SeparateContentsEvalV1<ArrayBuffer, ArrayBuffer>, { name: "separate-contents-eval", variant: "binary" }>,
     AddIdData<SeparateContentsEvalV2<any, any>, { name: "separate-contents-eval", variant: "json" }>,
+    AddIdData<SeparateContentsEvalV2<ArrayBuffer, ArrayBuffer>, { name: "separate-contents-eval", variant: "binary" }>,
 ];
 
 import type { ModeV1 } from "./mode";

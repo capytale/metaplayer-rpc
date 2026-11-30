@@ -5,6 +5,11 @@ Les packages publiés sont indiqués avec leur version. Les packages privés
 (`contract-link`, `contract-socket`, etc.) sont embarqués dans les agents et
 cités pour mémoire.
 
+## 2026-11-30 — Publication npm
+
+- `@capytale/contracts` 1.2.1 publié sur npm depuis le commit
+  `24a91621d81e58c82b041049deb6b55cb9aee35d`.
+
 ## 2026-11-30 — `@capytale/contracts` 1.2.1
 
 ### Ajouté

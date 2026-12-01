@@ -89,6 +89,80 @@ dialoguer avec toutes les versions d'`app-agent` déjà publiées.
 
 ## Utilisation côté application
 
+### Avec Vite (recommandé)
+
+Le code importe le paquet npm comme d'habitude ; au build de production, un
+alias le remplace par l'URL du CDN :
+
+```js
+import { getSocket } from '@capytale/app-agent';
+
+const socket = getSocket();
+```
+
+```ts
+// vite.config.ts
+import { defineConfig, loadEnv } from 'vite';
+import appAgentInfo from '@capytale/app-agent/package.json' with { type: 'json' };
+
+export default defineConfig(({ command, mode }) => {
+  const config = { /* ... */ };
+  if (command === 'build') {
+    const cdnBase = loadEnv(mode, process.cwd(), '').CDN_URL;
+    if (cdnBase) {
+      const v = appAgentInfo.version.split('.').slice(0, 2).join('.');
+      config.resolve = {
+        alias: [{
+          find: /^@capytale\/app-agent$/,
+          replacement: `${cdnBase}/capytale/contracts/${v}/app-agent.min.js`,
+        }],
+      };
+    } else if (mode === 'production') {
+      console.warn('CDN_URL non défini : app-agent est inclus dans le bundle');
+    }
+  }
+  return config;
+});
+```
+
+`@capytale/app-agent` est installé en dépendance normale. Ce choix a plusieurs
+avantages :
+
+- **Le typage est direct.** Les types viennent du paquet, sans déclaration de
+  module distant.
+- **La version est calculée.** Le `major.minor` de l'URL vient du paquet
+  installé : mettre à jour la dépendance met à jour l'URL.
+- **Le dev reste local.** `vite serve` utilise le paquet npm, avec HMR et
+  sourcemaps, et ne dépend pas du réseau. On évite aussi les blocages du
+  navigateur quand une page servie depuis une adresse privée (backend de dev)
+  charge des ressources publiques, et inversement (cf.
+  [Accès au réseau local](#accès-au-réseau-local-firefox-chrome)).
+- **Le CDN est optionnel.** Sans `CDN_URL`, l'agent est inclus dans le bundle
+  (tests, environnement hors ligne).
+
+Points de vigilance :
+
+- **Oublier `CDN_URL` ne casse rien, mais l'appli ne reçoit plus les patchs
+  du CDN.** D'où l'avertissement dans l'exemple ci-dessus.
+- **Le dev et la prod n'exécutent pas le même agent.** En dev, c'est la
+  version npm installée ; en prod, le dernier patch publié sur le CDN. Pour
+  tester la version CDN, voir [Tester avant déploiement](#tester-avant-déploiement).
+- **L'alias doit être exact** (regex ancrée). Un alias en chaîne remplace un
+  préfixe et transformerait aussi les imports de sous-chemins.
+- **comlink n'a pas besoin d'alias.** L'agent publié sur le CDN importe
+  lui-même comlink depuis le CDN, et Vite ne voit pas cet import. Un alias ne
+  sert que si l'application importe aussi `comlink` directement : il faut
+  alors le pointer vers `<CDN_URL>/comlink/<version>/comlink.min.js`, avec
+  **la même version que celle de l'agent**. Sinon le navigateur charge deux
+  instances, chacune avec ses propres `transferHandlers`. Ne pas lire cette
+  version dans `comlink/package.json` si comlink n'est pas une dépendance
+  directe : avec pnpm (ou Yarn PnP), ce fichier n'est pas accessible depuis
+  la racine du projet, et `vite.config.ts` échouerait au chargement.
+
+### Sans bundler, ou avec un autre outil
+
+Importer directement l'URL du CDN :
+
 ```js
 import { getSocket } from '<CDN_URL>/capytale/contracts/1.0/app-agent.min.js';
 
@@ -104,6 +178,11 @@ declare module '<CDN_URL>/capytale/contracts/1.0/app-agent.min.js' {
   export * from '@capytale/app-agent';
 }
 ```
+
+L'URL écrite dans ce fichier de déclaration doit rester identique à celle
+utilisée dans le code.
+
+### Version chargée
 
 Au chargement, l'agent écrit sa version exacte dans la console
 (`[app-agent@1.0.14] loaded`), ce qui permet de savoir quelle version patch

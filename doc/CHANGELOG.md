@@ -5,6 +5,20 @@ Les packages publiés sont indiqués avec leur version. Les packages privés
 (`contract-link`, `contract-socket`, etc.) sont embarqués dans les agents et
 cités pour mémoire.
 
+## Non publié
+
+### `@capytale/app-agent`, `@capytale/mp-agent`
+
+#### Changé
+
+- **`@capytale/contracts` passe en `peerDependencies`** (`^1.2.1`). Les agents
+  n'utilisent contracts que pour le typage : avec une dépendance peer, ils
+  utilisent la version installée par l'application, et un nouveau contrat est
+  utilisable sans republier les agents. npm 7+ et pnpm 8+ installent les peers
+  automatiquement. `comlink` reste une dépendance normale (détail
+  d'implémentation ; utiliser le `transfer` réexporté par l'agent). Le code
+  exécuté et la build CDN sont inchangés.
+
 ## 2026-11-30 — Publication npm
 
 - `@capytale/contracts` 1.2.1 publié sur npm depuis le commit

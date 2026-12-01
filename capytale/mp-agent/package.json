@@ -17,13 +17,16 @@
     "@capytale/contract-link": "^1.1.0",
     "@capytale/contract-socket": "^1.2.0",
     "@capytale/contract-type": "^1.0.0",
+    "@capytale/contracts": "^1.2.1",
     "typescript": "^5.9.3",
     "vite": "^6.3.6",
     "vite-plugin-dts": "^4.5.4",
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "@capytale/contracts": "^1.2.1",
     "comlink": "^4.4.2"
+  },
+  "peerDependencies": {
+    "@capytale/contracts": "^1.2.1"
   }
 }
